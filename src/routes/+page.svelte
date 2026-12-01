@@ -26,6 +26,8 @@
   <p>Title: {form?.title}</p>
   <p>Story: {form?.story}</p>
   <p>Summary: {form?.summary}</p>
+  <p>Genre: {form?.classification?.genre.choice} ({Math.round((form?.classification?.genre.confidence ?? 0) * 100)}% confidence)</p>
+  <p>Subgenre: {form?.classification?.subgenre.choice} ({Math.round((form?.classification?.subgenre.confidence ?? 0) * 100)}% confidence)</p>
 {/if}
 
 <style>

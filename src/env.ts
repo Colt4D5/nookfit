@@ -1,6 +1,7 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
 export const variables = defineEnvVars({
+	TYPESAFE_API_KEY: { description: 'API key for TypeSafe AI.' },
 	DATABASE_URL: { description: 'The database connection string.' },
 	ORIGIN: {
 		description: 'The app origin (base URL), e.g. `http://localhost:5173`.'
