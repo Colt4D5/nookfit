@@ -1,6 +1,9 @@
 <script lang="ts">
-	import DemoLinks from './demo/DemoLinks.svelte';
+	// Keep the stylesheet first so its @layer order is declared before any component styles
+	import '#lib/assets/styles/app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
+	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -10,5 +13,9 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-{@render children()}
-<DemoLinks />
+<a class="skip-link" href="#main">Skip to content</a>
+<SiteHeader />
+<main id="main">
+	{@render children()}
+</main>
+<SiteFooter />
