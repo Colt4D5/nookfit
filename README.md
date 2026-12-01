@@ -1,54 +1,117 @@
-# sv
+# NookFit
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+**Find the right shelf for your book.**
 
-## Creating a project
+NookFit is a SaaS for indie authors. Upload your manuscript chapter by chapter and get a refined genre and subgenre classification, so you know exactly how to categorize your book when publishing on Amazon KDP or other self-publishing platforms. Later, NookFit will also turn your manuscript into charts that help you plot and polish it before you publish or submit to an agent.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Why NookFit?
+
+Picking the wrong genre or categories can bury a good book. Indie authors often guess, copy a bestseller's categories, or discover too late that their book reads differently than they intended. NookFit analyzes what you actually wrote and tells you where it fits.
+
+## Features
+
+### Available now
+
+- **Chapter classification**: submit a chapter's title, text, and summary and get a primary genre and subgenre back.
+- **AI-powered analysis**: classification runs through the [TypeSafe](https://www.npmjs.com/package/@typesafe-ai/sdk) SDK using constrained multiple-choice questions, so results always map to a known genre/subgenre list.
+- **Authentication**: email/password sign-in with [Better Auth](https://www.better-auth.com).
+
+### Planned
+
+- **Chapter-by-chapter uploads**: build up a book one chapter at a time and see how its genre signals change as the manuscript grows.
+- **Book-level classification**: aggregate chapter results into a refined, book-wide genre and subgenre recommendation.
+- **Platform-ready categories**: map results to Amazon KDP categories and other self-publishing platforms.
+- **Manuscript charts**:
+  - Plotlines and story structure
+  - Character arcs
+  - Pacing and flow
+  - Mood and tone
+  - More story-analysis views to help you plot before publication or querying an agent
+- **Saved projects**: keep your books, chapters, and analysis history in your account.
+
+## Tech stack
+
+- [SvelteKit](https://svelte.dev/docs/kit), [Svelte 5](https://svelte.dev), and TypeScript
+- [Drizzle ORM](https://orm.drizzle.team) with SQLite (libSQL)
+- [Better Auth](https://www.better-auth.com) for authentication
+- [TypeSafe AI SDK](https://www.npmjs.com/package/@typesafe-ai/sdk) for classification
+- [Vitest](https://vitest.dev) with Playwright browser mode for testing
+- [`@sveltejs/adapter-vercel`](https://svelte.dev/docs/kit/adapter-vercel) for deployment
+- [pnpm](https://pnpm.io) for package management
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22.17 or newer
+- [pnpm](https://pnpm.io)
+
+### Setup
 
 ```sh
-# create a new project
-npx sv create my-app
+pnpm install
+cp .env.example .env
 ```
 
-To recreate this project with the same configuration:
+Edit `.env`:
+
+| Variable             | Description                                                           |
+| -------------------- | --------------------------------------------------------------------- |
+| `TYPESAFE_API_KEY`   | API key for the TypeSafe service used for classification              |
+| `DATABASE_URL`       | libSQL/SQLite connection string (default: `file:local.db`)            |
+| `ORIGIN`             | Public URL of the app (e.g. `http://localhost:5173`)                  |
+| `BETTER_AUTH_SECRET` | Secret for Better Auth; use 32+ high-entropy characters in production |
+
+Then create the database schema and start the dev server:
 
 ```sh
-# recreate this project
-pnpm dlx sv@1.7.1 create --template minimal --types ts --add vitest="usages:unit,component" sveltekit-adapter="adapter:vercel" devtools="plugins:rolldown,vite,vitest" better-auth="demo:password" ai-tools="ide:vscode+tools:mcp,svelte-code-writer,svelte-core-bestpractices,svelte-file-editor+mcpSetup:remote+agentsMd:yes+optInSkills:svelte-mcp-feedback" drizzle="database:sqlite+sqlite:libsql" --install pnpm .
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
+pnpm db:push
+pnpm dev
 
 # or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm dev -- --open
 ```
 
-## Building
+## Scripts
 
-To create a production version of your app:
+| Command            | Description                             |
+| ------------------ | --------------------------------------- |
+| `pnpm dev`         | Start the development server            |
+| `pnpm build`       | Create a production build              |
+| `pnpm preview`     | Preview the production build            |
+| `pnpm check`       | Type-check with `svelte-check`          |
+| `pnpm test`        | Run the unit and component tests once   |
+| `pnpm test:unit`   | Run Vitest in watch mode                |
+| `pnpm db:push`     | Push the Drizzle schema to the database |
+| `pnpm db:generate` | Generate Drizzle migrations             |
+| `pnpm db:migrate`  | Apply Drizzle migrations                |
+| `pnpm db:studio`   | Open Drizzle Studio                     |
+| `pnpm auth:schema` | Regenerate the Better Auth schema       |
 
-```sh
-npm run build
+## Project structure
+
+```
+src/
+├── lib/
+│   ├── server/        # Auth and database (Drizzle schema, client)
+│   ├── services/      # Classification service (TypeSafe SDK)
+│   ├── types/         # Shared TypeScript types
+│   └── utils/         # Genre and subgenre definitions
+└── routes/            # SvelteKit pages and form actions
 ```
 
-You can preview the production build with `npm run preview`.
+## Roadmap
+
+1. Persist books and chapters (replacing the placeholder `task` table)
+2. Book-level genre/subgenre classification across chapters
+3. Expanded genre taxonomy and Amazon KDP category mapping
+4. Charts: plotlines, character arcs, pacing, mood
+5. Exportable reports for agent submissions
+
+## Contributing
+
+NookFit is in early development. Issues and ideas are welcome.
+
+## License
+
+TBD
