@@ -59,6 +59,7 @@ Edit `.env`:
 | -------------------- | --------------------------------------------------------------------- |
 | `TYPESAFE_API_KEY`   | API key for the TypeSafe service used for classification              |
 | `DATABASE_URL`       | libSQL/SQLite connection string (default: `file:local.db`)            |
+| `DATABASE_AUTH_TOKEN`| Optional auth token for remote libSQL/Turso databases                 |
 | `ORIGIN`             | Public URL of the app (e.g. `http://localhost:5173`)                  |
 | `BETTER_AUTH_SECRET` | Secret for Better Auth; use 32+ high-entropy characters in production |
 
@@ -70,6 +71,32 @@ pnpm dev
 
 # or start the server and open the app in a new browser tab
 pnpm dev -- --open
+```
+
+## Deploying to Vercel
+
+Vercel functions have no persistent, writable disk, so `file:local.db` does not work in production. Use a remote libSQL database such as [Turso](https://turso.tech). The easiest route is the **Turso Cloud** integration in Vercel's Marketplace (Storage tab), which adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project. The app and `drizzle-kit` read those automatically when `DATABASE_URL` / `DATABASE_AUTH_TOKEN` are not set, so make sure `DATABASE_URL` is not set to a `file:` value on Vercel.
+
+Alternatively, create a database with the Turso CLI and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` yourself:
+
+```sh
+turso db create nookfit
+turso db show nookfit --url          # -> DATABASE_URL (libsql://...)
+turso db tokens create nookfit       # -> DATABASE_AUTH_TOKEN
+```
+
+Also set these in the Vercel project (Settings → Environment Variables) for Production:
+
+- `ORIGIN` (your deployed URL, e.g. `https://nookfit.vercel.app`)
+- `BETTER_AUTH_SECRET` and `TYPESAFE_API_KEY`
+
+Create the schema in the remote database once (and after schema changes) from your machine, then redeploy. `drizzle-kit` also loads your local `.env`, so a local `DATABASE_URL=file:local.db` there would shadow `TURSO_DATABASE_URL`. Set `DATABASE_URL` explicitly and check the `[drizzle] Target database` line it prints:
+
+```sh
+DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... pnpm db:push
+
+# or, with the Vercel CLI (linked project), using the Turso integration's variables
+vercel env run -e production -- sh -c 'DATABASE_URL="$TURSO_DATABASE_URL" DATABASE_AUTH_TOKEN="$TURSO_AUTH_TOKEN" pnpm db:push'
 ```
 
 ## Scripts

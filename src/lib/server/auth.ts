@@ -5,8 +5,13 @@ import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { db } from '#lib/server/db/index.ts';
 
+const origin = ORIGIN?.trim();
+if (!origin) throw new Error('ORIGIN is not set');
+
+const baseURL = /^[a-z][a-z\d+.-]*:/i.test(origin) ? origin : `https://${origin}`;
+
 export const auth = betterAuth({
-	baseURL: ORIGIN,
+	baseURL,
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'sqlite' }),
 	emailAndPassword: { enabled: true },
