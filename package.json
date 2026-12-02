@@ -47,6 +47,7 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
-		"@typesafe-ai/sdk": "^0.7.0"
+		"@typesafe-ai/sdk": "^0.7.0",
+		"zod": "^4.6.7"
 	}
 }

@@ -34,4 +34,21 @@ describe('SiteHeader theme toggle', () => {
 			.element(page.getByRole('button', { name: 'Switch to light mode' }))
 			.toHaveAttribute('aria-pressed', 'true');
 	});
+
+	it('hides marketing navigation for an authenticated user', async () => {
+		render(SiteHeader, {
+			user: {
+				id: 'user-1',
+				name: 'Ada Lovelace',
+				email: 'ada@example.com',
+				emailVerified: true,
+				image: null,
+				createdAt: new Date(),
+				updatedAt: new Date()
+			}
+		});
+
+		await expect.element(page.getByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+		await expect.element(page.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
+	});
 });

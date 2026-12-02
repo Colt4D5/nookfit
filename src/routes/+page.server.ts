@@ -1,5 +1,12 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = (event) => ({
-	user: event.locals.user ?? null
-});
+export const load: PageServerLoad = (event) => {
+	if (event.locals.user) {
+		return redirect(302, '/dashboard');
+	}
+
+	return {
+		user: null
+	};
+};

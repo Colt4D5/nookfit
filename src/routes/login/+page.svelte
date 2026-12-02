@@ -2,20 +2,54 @@
 	import { enhance } from '$app/forms';
 	import type { Attachment } from 'svelte/attachments';
 	import Icon from '#lib/components/Icon.svelte';
+	import { signUpSchema } from '#lib/auth-validation.ts';
 	import type { ActionData } from './$types';
 
 	let { form }: { form: ActionData } = $props();
 	let mode = $state<'login' | 'register'>('login');
 	let email = $state('');
-	let confirmEmail = $state('');
+	let password = $state('');
+	let confirmPassword = $state('');
 	let showPassword = $state(false);
 
-	const normalize = (value: string) => value.trim().toLowerCase();
-	const emailMismatch = $derived(confirmEmail !== '' && normalize(confirmEmail) !== normalize(email));
+	const passwordMismatch = $derived(
+		confirmPassword !== '' && password !== confirmPassword
+	);
 
-	// Re-runs whenever emailMismatch changes, so native form validation blocks mismatched submits
-	const validateMatch: Attachment<HTMLInputElement> = (input) => {
-		input.setCustomValidity(emailMismatch ? 'Email addresses do not match.' : '');
+	// Re-runs whenever passwordMismatch changes, so native form validation blocks mismatched submits
+	const validatePasswordMatch: Attachment<HTMLInputElement> = (input) => {
+		input.setCustomValidity(passwordMismatch ? 'Passwords do not match.' : '');
+	};
+
+	const validateRegisterForm: Attachment<HTMLFormElement> = (formElement) => {
+		const handleSubmit = (event: SubmitEvent) => {
+			if (mode !== 'register') return;
+
+			const result = signUpSchema.safeParse({
+				firstName: new FormData(formElement).get('firstName'),
+				lastName: new FormData(formElement).get('lastName'),
+				email,
+				password,
+				confirmPassword
+			});
+
+			if (!result.success) {
+				event.preventDefault();
+				const issue = result.error.issues[0];
+				const fieldName = issue?.path[0];
+				if (typeof fieldName === 'string') {
+					const field = formElement.elements.namedItem(fieldName);
+					if (field instanceof HTMLInputElement) {
+						field.setCustomValidity(issue.message);
+						field.reportValidity();
+						field.setCustomValidity('');
+					}
+				}
+			}
+		};
+
+		formElement.addEventListener('submit', handleSubmit);
+		return () => formElement.removeEventListener('submit', handleSubmit);
 	};
 </script>
 
@@ -59,6 +93,7 @@
 			method="post"
 			action={mode === 'login' ? '?/signInEmail' : '?/signUpEmail'}
 			use:enhance
+			{@attach validateRegisterForm}
 		>
 			{#if mode === 'register'}
 				<div class="name-fields">
@@ -76,25 +111,6 @@
 				Email
 				<input type="email" name="email" autocomplete="email" bind:value={email} required />
 			</label>
-			{#if mode === 'register'}
-				<div class="field">
-					<label for="confirm-email">Confirm email</label>
-					<input
-						id="confirm-email"
-						type="email"
-						name="confirmEmail"
-						autocomplete="off"
-						aria-invalid={emailMismatch}
-						aria-describedby={emailMismatch ? 'confirm-email-error' : undefined}
-						bind:value={confirmEmail}
-						{@attach validateMatch}
-						required
-					/>
-					{#if emailMismatch}
-						<p class="field-error" id="confirm-email-error">Email addresses do not match.</p>
-					{/if}
-				</div>
-			{/if}
 			<div class="field">
 				<label for="password">Password</label>
 				<div class="password-field">
@@ -104,6 +120,7 @@
 						name="password"
 						autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
 						minlength="8"
+						bind:value={password}
 						required
 					/>
 					<button
@@ -117,6 +134,26 @@
 					</button>
 				</div>
 			</div>
+			{#if mode === 'register'}
+				<div class="field">
+					<label for="confirm-password">Confirm password</label>
+					<input
+						id="confirm-password"
+						type={showPassword ? 'text' : 'password'}
+						name="confirmPassword"
+						autocomplete="new-password"
+						minlength="8"
+						aria-invalid={passwordMismatch}
+						aria-describedby={passwordMismatch ? 'confirm-password-error' : undefined}
+						bind:value={confirmPassword}
+						{@attach validatePasswordMatch}
+						required
+					/>
+					{#if passwordMismatch}
+						<p class="field-error" id="confirm-password-error">Passwords do not match.</p>
+					{/if}
+				</div>
+			{/if}
 			<button class="button" data-size="lg" type="submit">
 				{mode === 'login' ? 'Log in' : 'Create account'}
 			</button>

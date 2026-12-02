@@ -76,15 +76,17 @@
 </script>
 
 <header class="site-header" data-tone="dark">
-	<div class="wrap bar">
+	<div class="wrap bar" data-authenticated={user ? '' : undefined}>
 		<Logo />
-		<nav aria-label="Primary">
-			<ul class="list-reset">
-				{#each links as link (link.href)}
-					<li><a href={link.href}>{link.label}</a></li>
-				{/each}
-			</ul>
-		</nav>
+		{#if !user}
+			<nav aria-label="Primary">
+				<ul class="list-reset">
+					{#each links as link (link.href)}
+						<li><a href={link.href}>{link.label}</a></li>
+					{/each}
+				</ul>
+			</nav>
+		{/if}
 		<button
 			class="theme-toggle"
 			type="button"
@@ -170,6 +172,10 @@
 					inline-size: 1.125rem;
 					block-size: 1.125rem;
 				}
+			}
+
+			[data-authenticated] .theme-toggle {
+				margin-inline-start: auto;
 			}
 
 			/* Keep the call to action at the end when the nav is hidden */

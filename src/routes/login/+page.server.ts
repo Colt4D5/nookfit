@@ -1,10 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { APIError } from 'better-auth/api';
 import { auth } from '#lib/server/auth.ts';
+import { signInSchema, signUpSchema } from '#lib/auth-validation.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const readText = (value: FormDataEntryValue | null) =>
 	value instanceof File ? '' : (value ?? '').trim();
+const readPassword = (value: FormDataEntryValue | null) =>
+	value instanceof File ? '' : (value ?? '');
 
 export const load: PageServerLoad = (event) => {
 	if (event.locals.user) {
@@ -15,12 +18,16 @@ export const load: PageServerLoad = (event) => {
 export const actions: Actions = {
 	signInEmail: async (event) => {
 		const formData = await event.request.formData();
-		const email = readText(formData.get('email'));
-		const password = readText(formData.get('password'));
+		const parsed = signInSchema.safeParse({
+			email: readText(formData.get('email')),
+			password: readPassword(formData.get('password'))
+		});
 
-		if (!email || !password) {
-			return fail(400, { message: 'Enter both email and password.' });
+		if (!parsed.success) {
+			return fail(400, { message: parsed.error.issues[0]?.message ?? 'Invalid sign-in details.' });
 		}
+
+		const { email, password } = parsed.data;
 
 		try {
 			await auth.api.signInEmail({
@@ -42,21 +49,19 @@ export const actions: Actions = {
 	},
 	signUpEmail: async (event) => {
 		const formData = await event.request.formData();
-		const firstName = readText(formData.get('firstName'));
-		const lastName = readText(formData.get('lastName'));
-		const email = readText(formData.get('email'));
-		const confirmEmail = readText(formData.get('confirmEmail'));
-		const password = readText(formData.get('password'));
+		const parsed = signUpSchema.safeParse({
+			firstName: readText(formData.get('firstName')),
+			lastName: readText(formData.get('lastName')),
+			email: readText(formData.get('email')),
+			password: readPassword(formData.get('password')),
+			confirmPassword: readPassword(formData.get('confirmPassword'))
+		});
 
-		if (!firstName || !lastName || !email || !confirmEmail || !password) {
-			return fail(400, {
-				message: 'Enter a first name, last name, email, confirmation email, and password.'
-			});
+		if (!parsed.success) {
+			return fail(400, { message: parsed.error.issues[0]?.message ?? 'Invalid registration details.' });
 		}
 
-		if (email.toLowerCase() !== confirmEmail.toLowerCase()) {
-			return fail(400, { message: 'Email addresses do not match.' });
-		}
+		const { firstName, lastName, email, password } = parsed.data;
 
 		try {
 			await auth.api.signUpEmail({
