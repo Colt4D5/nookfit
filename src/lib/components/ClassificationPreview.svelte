@@ -46,7 +46,7 @@
 				padding-block: var(--space-xs);
 				padding-inline: var(--space-s);
 				border-block-end: var(--border-width) solid var(--border);
-				background: color-mix(in oklab, var(--surface), oklch(0% 0 0deg) 18%);
+				background: var(--surface-alt);
 				color: var(--ink-subtle);
 				font-size: var(--text-xs);
 			}
@@ -111,7 +111,7 @@
 				gap: var(--space-s);
 				padding: var(--space-s);
 				border-radius: var(--radius-m);
-				background: color-mix(in oklab, var(--surface), oklch(0% 0 0deg) 18%);
+				background: var(--surface-alt);
 			}
 
 			figcaption {
