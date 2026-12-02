@@ -75,7 +75,7 @@ pnpm dev -- --open
 
 ## Deploying to Vercel
 
-Vercel functions have no persistent, writable disk, so `file:local.db` does not work in production. Use a remote libSQL database such as [Turso](https://turso.tech). The easiest route is the **Turso Cloud** integration in Vercel's Marketplace (Storage tab), which adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project. The app and `drizzle-kit` read those automatically when `DATABASE_URL` / `DATABASE_AUTH_TOKEN` are not set, so make sure `DATABASE_URL` is not set to a `file:` value on Vercel.
+Vercel functions have no persistent, writable disk, so `file:local.db` does not work in production. Use a remote libSQL database such as [Turso](https://turso.tech). The easiest route is the **Turso Cloud** integration in Vercel's Marketplace (Storage tab), which adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project. The app reads those when `DATABASE_URL` / `DATABASE_AUTH_TOKEN` are not set, and on Vercel it ignores a `file:` `DATABASE_URL` in favour of them. `drizzle-kit` (run locally) does not skip `file:` URLs, so see the push step below.
 
 Alternatively, create a database with the Turso CLI and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` yourself:
 
