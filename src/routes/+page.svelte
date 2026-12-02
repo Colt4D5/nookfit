@@ -3,10 +3,12 @@
 	import { CLASSIFICATIONS } from '#lib/utils/genres.ts';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import ClassificationPreview from '#lib/components/ClassificationPreview.svelte';
+	import type { PageProps } from './$types';
 
 	type MarkState = 'yes' | 'no' | 'partial' | 'soon';
 
-	const classifyHref = resolve('/classify');
+	let { data }: PageProps = $props();
+	let accountHref = $derived(resolve(data.user ? '/dashboard' : '/login'));
 	const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
 
 	const genres = Object.entries(CLASSIFICATIONS.genres).map(([key, { name }]) => ({
@@ -230,8 +232,8 @@
 				and <strong>tells you where it fits</strong>.
 			</p>
 			<div class="cluster">
-				<a class="button" data-size="lg" href={classifyHref}>
-					Try the classifier <Icon name="arrow-right" />
+				<a class="button" data-size="lg" href={accountHref}>
+					{data.user ? 'Open dashboard' : 'Get started'} <Icon name="arrow-right" />
 				</a>
 				<a class="button" data-variant="outline" data-size="lg" href="#how-it-works">
 					See how it works
@@ -307,8 +309,8 @@
 							{/each}
 						</ul>
 						<div>
-							<a class="button" data-variant="link" href={classifyHref}>
-								Try the classifier <Icon name="arrow-right" />
+							<a class="button" data-variant="link" href={accountHref}>
+								{data.user ? 'Open dashboard' : 'Create your account'} <Icon name="arrow-right" />
 							</a>
 						</div>
 					</div>
@@ -392,8 +394,8 @@
 				</p>
 			</article>
 			<div class="cluster" data-align="center">
-				<a class="button" data-size="lg" href={classifyHref}>
-					Try the classifier <Icon name="arrow-right" />
+				<a class="button" data-size="lg" href={accountHref}>
+					{data.user ? 'Open dashboard' : 'Get started'} <Icon name="arrow-right" />
 				</a>
 			</div>
 		</div>
@@ -502,8 +504,8 @@
 		<p class="lede">
 			Every book belongs somewhere. Find out where yours fits before you publish.
 		</p>
-		<a class="button" data-variant="inverse" data-size="lg" href={classifyHref}>
-			Try the classifier <Icon name="arrow-right" />
+		<a class="button" data-variant="inverse" data-size="lg" href={accountHref}>
+			{data.user ? 'Open dashboard' : 'Create your account'} <Icon name="arrow-right" />
 		</a>
 		<p class="fine-print">An early preview of chapter classification</p>
 	</div>

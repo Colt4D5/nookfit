@@ -41,7 +41,9 @@ export const actions: Actions = {
 		const formData = await event.request.formData();
 		const email = parseEntry(formData.get('email'));
 		const password = parseEntry(formData.get('password'));
-		const name = parseEntry(formData.get('name'));
+		const firstName = parseEntry(formData.get('firstName'));
+		const lastName = parseEntry(formData.get('lastName'));
+		const name = `${firstName} ${lastName}`.trim();
 
 		try {
 			await auth.api.signUpEmail({
@@ -49,6 +51,8 @@ export const actions: Actions = {
 					email,
 					password,
 					name,
+					firstName,
+					lastName,
 					callbackURL: '/auth/verification-success'
 				}
 			});

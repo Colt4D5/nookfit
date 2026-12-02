@@ -16,8 +16,12 @@
 		<input type="password" name="password" />
 	</label>
 	<label>
-		Name (for registration)
-		<input name="name" />
+		First name (for registration)
+		<input name="firstName" autocomplete="given-name" />
+	</label>
+	<label>
+		Last name (for registration)
+		<input name="lastName" autocomplete="family-name" />
 	</label>
 	<button>Login</button>
 	<button formaction="?/signUpEmail">Register</button>

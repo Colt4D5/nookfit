@@ -6,7 +6,7 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { children, data }: LayoutProps = $props();
 </script>
 
 <svelte:head>
@@ -14,7 +14,7 @@
 </svelte:head>
 
 <a class="skip-link" href="#main">Skip to content</a>
-<SiteHeader />
+<SiteHeader user={data.user} />
 <main id="main">
 	{@render children()}
 </main>

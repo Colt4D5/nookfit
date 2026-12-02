@@ -15,6 +15,18 @@ export const auth = betterAuth({
 	secret: BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, { provider: 'sqlite' }),
 	emailAndPassword: { enabled: true },
+	user: {
+		additionalFields: {
+			firstName: {
+				type: 'string',
+				required: true
+			},
+			lastName: {
+				type: 'string',
+				required: true
+			}
+		}
+	},
 	plugins: [
 		sveltekitCookies(getRequestEvent) // make sure this is the last plugin in the array
 	]

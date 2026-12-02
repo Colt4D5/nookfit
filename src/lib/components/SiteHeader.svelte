@@ -3,8 +3,11 @@
 	import { onMount } from 'svelte';
 	import Logo from './Logo.svelte';
 	import Icon from './Icon.svelte';
+	import type { User } from 'better-auth';
 
 	type Theme = 'light' | 'dark';
+
+	let { user = null }: { user?: User | null } = $props();
 
 	const storageKey = 'nookfit-theme';
 	let theme = $state<Theme>('light');
@@ -91,8 +94,8 @@
 		>
 			<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
 		</button>
-		<a class="button" data-variant="primary" data-size="sm" href={resolve('/classify')}>
-			Try the classifier
+		<a class="button" data-variant="primary" data-size="sm" href={resolve(user ? '/dashboard' : '/login')}>
+			{user ? 'Dashboard' : 'Log in'}
 		</a>
 	</div>
 </header>

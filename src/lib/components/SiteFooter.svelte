@@ -16,7 +16,10 @@
 		},
 		{
 			title: 'Try it',
-			links: [{ href: resolve('/classify'), label: 'Chapter classifier (early preview)' }]
+			links: [
+				{ href: resolve('/login'), label: 'Log in or register' },
+				{ href: resolve('/classify'), label: 'Chapter classifier (early preview)' }
+			]
 		}
 	];
 </script>
